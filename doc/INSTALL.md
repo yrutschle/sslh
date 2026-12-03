@@ -54,9 +54,9 @@ Dependencies
     export LIBRARY_PATH=/home/user/src/libproxyprotocol/libs
   ```
 
-For OpenSUSE, these are contained in packages libconfig9 and
-libconfig-dev in repository
-<http://download.opensuse.org/repositories/multimedia:/libs/openSUSE_12.1/>
+For openSUSE, you'll need the `libconfig-devel` package:
+
+    sudo zypper install libconfig-devel
 
 For Fedora, you'll need packages `libconfig` and `libconfig-devel`:
 
