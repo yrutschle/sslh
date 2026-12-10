@@ -90,6 +90,11 @@ static void watchers_init(watchers** w, struct listen_endpoint* listen_sockets,
     start_accept_watchers(*w, num_addr_listen);
 }
 
+int watchers_can_monitor(int fd)
+{
+    return fd >= 0;
+}
+
 void watchers_add_read(watchers* w, int fd)
 {
     ev_io* io = gap_get(w->ev_ior, fd);
