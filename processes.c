@@ -34,6 +34,12 @@ struct pid2proto {
     struct sslhcfg_protocols_item* proto;
 };
 
+void print_unmonitorable_fd(int fd)
+{
+    print_message(msg_system_error,
+                  "file descriptor %d cannot be monitored -- dropping connection\n",
+                  fd);
+}
 
 int tidy_connection(struct connection *cnx, struct loop_info* fd_info)
 {

@@ -41,7 +41,10 @@ void remember_child_data(struct loop_info* fd_info,
 void decrease_forked_connection(struct loop_info* loop, pid_t pid);
 int has_space_to_fork(struct loop_info* loop);
 
+void print_unmonitorable_fd(int fd);
+
 /* These must be declared in the loop handler, sslh-ev or sslh-select */
+int watchers_can_monitor(int fd);
 void watchers_add_read(watchers* w, int fd);
 void watchers_del_read(watchers* w, int fd);
 void watchers_add_write(watchers* w, int fd);

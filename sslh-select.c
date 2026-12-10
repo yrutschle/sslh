@@ -51,11 +51,7 @@ struct watchers {
 /* if fd becomes higher than FD_SETSIZE, things won't work so well with FD_SET
  * and FD_CLR. Need to drop connections if we go above that limit */
 static int fd_out_of_range(int fd) {
-    if (fd >= FD_SETSIZE) {
-        print_message(msg_system_error, "too many open file descriptor to monitor them all -- dropping connection\n");
-        return 1;
-    }
-    return 0;
+    return (fd < 0) || (fd >= FD_SETSIZE);
 }
 
 static void watchers_init(watchers** w, struct listen_endpoint* listen_sockets,
@@ -69,9 +65,19 @@ static void watchers_init(watchers** w, struct listen_endpoint* listen_sockets,
     FD_ZERO(&(*w)->fds_w);
 
     for (int i = 0; i < num_addr_listen; i++) {
+        if (!watchers_can_monitor(listen_sockets[i].socketfd)) {
+            print_message(msg_config_error, "cannot monitor listening file descriptor %d (FD_SETSIZE=%d)\n",
+                          listen_sockets[i].socketfd, FD_SETSIZE);
+            exit(4);
+        }
         watchers_add_read(*w, listen_sockets[i].socketfd);
         set_nonblock(listen_sockets[i].socketfd);
     }
+}
+
+int watchers_can_monitor(int fd)
+{
+    return !fd_out_of_range(fd);
 }
 
 void watchers_add_read(watchers* w, int fd)
@@ -85,7 +91,7 @@ void watchers_add_read(watchers* w, int fd)
 
 void watchers_del_read(watchers* w, int fd)
 {
-    if (fd >= FD_SETSIZE)
+    if (fd_out_of_range(fd))
         return;
     FD_CLR(fd, &w->fds_r);
 }
@@ -101,7 +107,7 @@ void watchers_add_write(watchers* w, int fd)
 
 void watchers_del_write(watchers* w, int fd)
 {
-    if (fd >= FD_SETSIZE)
+    if (fd_out_of_range(fd))
         return;
     FD_CLR(fd, &w->fds_w);
 }
@@ -241,8 +247,10 @@ void main_loop(struct listen_endpoint listen_sockets[], int num_addr_listen)
 
                 struct connection* new_cnx;
                 while ((new_cnx = cnx_accept_process(&fd_info, &listen_sockets[i]))) {
-                    if (fd_out_of_range(new_cnx->q[0].fd))
+                    if (fd_out_of_range(new_cnx->q[0].fd)) {
+                        print_unmonitorable_fd(new_cnx->q[0].fd);
                         tidy_connection(new_cnx, &fd_info);
+                    }
                 }
                 /* if accept() returns with ENFILE, disable listen for a second */
                 switch (errno) {

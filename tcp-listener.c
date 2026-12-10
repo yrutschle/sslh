@@ -197,20 +197,26 @@ static int connect_queue(struct connection* cnx,
     struct queue *q = &cnx->q[1];
 
     connect_addr(cnx, cnx->q[0].fd, NON_BLOCKING);
-    if (q->fd != -1) {
-        log_connection(NULL, cnx);
-        flush_deferred(q);
-        if (q->deferred_data) {
-            watchers_add_write(fd_info->watchers, q->fd);
-            watchers_del_read(fd_info->watchers, cnx->q[0].fd);
-        }
-        watchers_add_read(fd_info->watchers, q->fd);
-        collection_add_fd(fd_info->collection, cnx, q->fd);
-        return q->fd;
-    } else {
+    if (q->fd == -1) {
         tidy_connection(cnx, fd_info);
         return -1;
     }
+
+    if (!watchers_can_monitor(q->fd)) {
+        print_unmonitorable_fd(q->fd);
+        tidy_connection(cnx, fd_info);
+        return -1;
+    }
+
+    log_connection(NULL, cnx);
+    flush_deferred(q);
+    if (q->deferred_data) {
+        watchers_add_write(fd_info->watchers, q->fd);
+        watchers_del_read(fd_info->watchers, cnx->q[0].fd);
+    }
+    watchers_add_read(fd_info->watchers, q->fd);
+    collection_add_fd(fd_info->collection, cnx, q->fd);
+    return q->fd;
 }
 
 /* shovels data from one fd to the other and vice-versa
