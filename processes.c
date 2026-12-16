@@ -187,7 +187,7 @@ void remember_child_data(struct loop_info* fd_info,
 static int max_forking_connections(void)
 {
     int max_cnx = 0;
-    for (int i = 0; i < cfg.protocols_len; i++) {
+    for (size_t i = 0; i < cfg.protocols_len; i++) {
         if (cfg.protocols[i].fork) {
             if (cfg.protocols[i].max_connections_is_present)
                 max_cnx += cfg.protocols[i].max_connections;

@@ -169,6 +169,7 @@ void stop_listeners(int sig)
 
 void set_listen_procname(struct listen_endpoint *listen_socket)
 {
+    (void)listen_socket;
 #if HAVE_LIBBSD
     int res;
     struct addrinfo addr;

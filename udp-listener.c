@@ -85,7 +85,7 @@ static int udp_protocols_len = 0;
 
 static void udp_protocol_list_init(void)
 {
-    for (int i = 0; i < cfg.protocols_len; i++) {
+    for (size_t i = 0; i < cfg.protocols_len; i++) {
         struct sslhcfg_protocols_item* p = &cfg.protocols[i];
         if (p->is_udp) {
             udp_protocols_len++;
@@ -103,7 +103,7 @@ static void udp_sanity_check(void)
 {
     int udp_present = 0;
 
-    for (int i = 0; i < cfg.listen_len; i++) {
+    for (size_t i = 0; i < cfg.listen_len; i++) {
         struct sslhcfg_listen_item* p = &cfg.listen[i];
         if (p->is_udp) {
             udp_present = 1;
@@ -197,7 +197,7 @@ void udp_timeouts(struct loop_info* fd_info)
 {
     time_t now = time(NULL);
 
-    for (int i = 0; i < cfg.protocols_len; i++) {
+    for (size_t i = 0; i < cfg.protocols_len; i++) {
         struct connection *cnx = cfg.protocols[i].timeouts.head;
         while (cnx && (now - cnx->last_active > cfg.protocols[i].udp_timeout)) {
             print_message(msg_fd, "timed out UDP %d\n", cnx->target_sock);

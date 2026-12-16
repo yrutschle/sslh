@@ -122,6 +122,7 @@ void tcp_echo(struct listen_endpoint* listen_socket)
 
 void print_udp_xchange(int sockfd, struct sockaddr* addr, socklen_t addrlen)
 {
+    (void)addrlen;
     struct addrinfo src_addrinfo, to_addrinfo;
     char str_addr[NI_MAXHOST+1+NI_MAXSERV+1];
     char str_addr2[NI_MAXHOST+1+NI_MAXSERV+1];
@@ -240,6 +241,7 @@ char* sprintaddr(char* buf, size_t size, struct addrinfo *a)
 /* simplified from common.c */
 int listen_single_addr(struct addrinfo* addr, int keepalive, int udp)
 {
+    (void)keepalive;
     struct sockaddr_storage *saddr;
     int sockfd, one, res;
 
@@ -302,7 +304,8 @@ int start_listen_sockets(struct listen_endpoint *sockfd[])
 {
     struct addrinfo *addr, *start_addr;
     char buf[NI_MAXHOST];
-    int i, res;
+    size_t i;
+    int res;
     int num_addr = 0, keepalive = 0, udp = 0;
 
     *sockfd = NULL;

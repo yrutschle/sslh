@@ -269,7 +269,7 @@ parse_alpn_extension(const struct TLSProtocol *tls_data, const char *data, size_
 static int
 has_match(const char** list, size_t list_len, const char* name, size_t name_len) {
     const char **item;
-    int i;
+    size_t i;
     char *name_nullterminated = malloc(name_len+1);
     CHECK_ALLOC(name_nullterminated, "malloc");
     memcpy(name_nullterminated, name, name_len);
