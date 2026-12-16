@@ -1,4 +1,4 @@
-vNEXT:
+v2.3.2:
 	Silently ignore EAGAIN/EWOULDBLOCK to avoid
 	spurrious error logs upon UDP port scans.
 
@@ -9,6 +9,13 @@ vNEXT:
 
 	Add incoming connection timeout management, which
 	was strangely missing.
+
+	Do not connect to `timeout` protocol when receiving
+	a PQC TCP ClientHello that spans 2 TCP segments.
+
+	Various documentation fixes and improvements.
+
+	Many other various minor robustness and fixes.
 
 v2.3.1:
 	Fix segmentation fault in sslh-fork.
