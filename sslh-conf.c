@@ -124,12 +124,12 @@ typedef int config_t;
 #define CONFIG_FALSE 0
 
 #define make_config_setting_lookup(type) \
-    int config_setting_lookup_##type(const config_setting_t* a, const char* b, void* c) { \
+    int config_setting_lookup_##type(const config_setting_t*, const char*, void*) { \
         return 0; \
     }
 
 #define make_config_setting_get(type, ret_type) \
-    ret_type config_setting_get_##type(const config_setting_t* a) { \
+    ret_type config_setting_get_##type(const config_setting_t*) { \
         return 0; \
     }
 
@@ -153,67 +153,67 @@ make_config_setting_get(int64, long long int);
 make_config_setting_get(float, double);
 make_config_setting_get(string, char*);
 
-config_setting_t* config_root_setting(config_t* c) {
+config_setting_t* config_root_setting(config_t*) {
     return NULL;
 }
 
-config_setting_t* config_lookup(config_t* c, const char* b) {
+config_setting_t* config_lookup(config_t*, const char*) {
     return NULL;
 }
 
-void config_init(config_t* c) {
+void config_init(config_t*) {
     return;
 }
 
-char* config_setting_name(config_setting_t* c) {
+char* config_setting_name(config_setting_t*) {
     return NULL;
 }
 
-int config_setting_is_list(config_setting_t* c) {
+int config_setting_is_list(config_setting_t*) {
     return 0;
 }
 
-int config_setting_is_array(config_setting_t* c) {
+int config_setting_is_array(config_setting_t*) {
     return 0;
 }
 
-int config_setting_is_scalar(config_setting_t* c) {
+int config_setting_is_scalar(config_setting_t*) {
     return 0;
 }
 
-int config_setting_index(const config_setting_t *setting) {
+int config_setting_index(const config_setting_t *) {
     return 0;
 }
 
-config_setting_t* config_setting_lookup(config_setting_t* a, char* b) {
+config_setting_t* config_setting_lookup(config_setting_t*, char*) {
     return NULL;
 }
 
-int config_setting_remove(config_setting_t* cfg, char* name) {
+int config_setting_remove(config_setting_t*, char*) {
     return 0;
 }
 
-int config_setting_type(config_setting_t* s) {
+int config_setting_type(config_setting_t*) {
     return -1;
 }
 
-int config_setting_length(config_setting_t* a) {
+int config_setting_length(config_setting_t*) {
     return 0;
 }
 
-config_setting_t* config_setting_get_elem(config_setting_t* a, int i) {
+config_setting_t* config_setting_get_elem(config_setting_t*, int) {
     return NULL;
 }
 
-int config_read_file(config_t* a, const char* b) {
+int config_read_file(config_t*, const char*) {
     return CONFIG_TRUE;
 }
 
-int config_error_line(config_t* c) {
+int config_error_line(config_t*) {
     return 0;
 }
 
-char* config_error_text(config_t* c) {
+char* config_error_text(config_t*) {
     return NULL;
 }
 #endif
@@ -1821,7 +1821,7 @@ static int read_block_setval(void* target,
                              struct config_desc* desc, 
                              char** errmsg)
 {
-    int i;
+    size_t i;
     size_t len = 0;
     void* block;
     int in_cfg = 0, in_cl = 0; /* Present in config file?  present on command line? */
@@ -2002,7 +2002,7 @@ static int override_on_str(struct compound_cl_arg* arg, const char* str, regmatc
     void* list_base = *(void**)(desc->base_addr + desc->offset);
     size_t list_len = *(size_t*)(desc->base_addr + desc->offset_len);
     size_t elem_size = desc->size;
-    int i;
+    size_t i;
 
     for (i = 0; i < list_len; i++) {
         char* group_base = ((char*)list_base + i * elem_size);
@@ -2170,6 +2170,8 @@ static int read_compounds(config_setting_t* cfg,
                           struct compound_cl_arg* arg, 
                           char** errmsg)
 {
+    (void)cfg;
+    (void)setting;
     int arg_i;
     struct arg_str* arg_cl;
     regmatch_t pmatch[MAX_MATCH];
@@ -2426,7 +2428,7 @@ static void sslhcfg_protocols_fprint(
         struct sslhcfg_protocols_item* sslhcfg_protocols,
         int depth) 
 {
-    int i;
+    size_t i;
         indent(out, depth);
         fprintf(out, "name: %s", sslhcfg_protocols->name);
         fprintf(out, "\n");
@@ -2477,19 +2479,19 @@ static void sslhcfg_protocols_fprint(
         fprintf(out, "sni_hostnames [%zu]:\n", sslhcfg_protocols->sni_hostnames_len);
         for (i = 0; i < sslhcfg_protocols->sni_hostnames_len; i++) {
             indent(out, depth+1);
-            fprintf(out, "%d:\t%s\n", i, sslhcfg_protocols->sni_hostnames[i]);
+            fprintf(out, "%zu:\t%s\n", i, sslhcfg_protocols->sni_hostnames[i]);
         }
         indent(out, depth);
         fprintf(out, "alpn_protocols [%zu]:\n", sslhcfg_protocols->alpn_protocols_len);
         for (i = 0; i < sslhcfg_protocols->alpn_protocols_len; i++) {
             indent(out, depth+1);
-            fprintf(out, "%d:\t%s\n", i, sslhcfg_protocols->alpn_protocols[i]);
+            fprintf(out, "%zu:\t%s\n", i, sslhcfg_protocols->alpn_protocols[i]);
         }
         indent(out, depth);
         fprintf(out, "regex_patterns [%zu]:\n", sslhcfg_protocols->regex_patterns_len);
         for (i = 0; i < sslhcfg_protocols->regex_patterns_len; i++) {
             indent(out, depth+1);
-            fprintf(out, "%d:\t%s\n", i, sslhcfg_protocols->regex_patterns[i]);
+            fprintf(out, "%zu:\t%s\n", i, sslhcfg_protocols->regex_patterns[i]);
         }
         indent(out, depth);
         fprintf(out, "minlength: %d", sslhcfg_protocols->minlength);
@@ -2539,7 +2541,7 @@ void sslhcfg_fprint(
         struct sslhcfg_item* sslhcfg,
         int depth) 
 {
-    int i;
+    size_t i;
         indent(out, depth);
         fprintf(out, "verbose: %d", sslhcfg->verbose);
         fprintf(out, "\n");

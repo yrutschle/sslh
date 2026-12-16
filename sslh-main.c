@@ -68,7 +68,7 @@ static void printcaps(void) {
 static void printsettings(void)
 {
     char buf[NI_MAXHOST + 256]; /* 256 > " family %d %d" for reasonable ints */
-    int i;
+    size_t i;
     struct sslhcfg_protocols_item *p;
     
     for (i = 0; i < cfg.protocols_len; i++ ) {
@@ -141,6 +141,7 @@ static void setup_regex_probe(struct sslhcfg_protocols_item *p)
 }
 #else
 {
+    (void)p;
     return;
 }
 #endif
@@ -170,7 +171,7 @@ void config_finish(struct sslhcfg_item* cfg)
  */
 static void check_access_unix_socket(struct sslhcfg_protocols_item* p)
 {
-    /* TODO */
+    (void)p; /* TODO */
     return;
 }
 
@@ -180,7 +181,7 @@ static void check_access_unix_socket(struct sslhcfg_protocols_item* p)
  */
 static void config_protocols()
 {
-    int i;
+    size_t i;
     for (i = 0; i < cfg.protocols_len; i++) {
         struct sslhcfg_protocols_item* p = &(cfg.protocols[i]);
 
@@ -406,6 +407,7 @@ static void print_version(void)
 
 int main(int argc, char *argv[], char* envp[])
 {
+   (void)envp;
    int res, num_addr_listen;
    struct listen_endpoint *listen_sockets;
 

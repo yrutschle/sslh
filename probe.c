@@ -40,7 +40,7 @@ static int is_socks5_protocol(const char *p, ssize_t len, struct sslhcfg_protoco
 static int is_syslog_protocol(const char *p, ssize_t len, struct sslhcfg_protocols_item*);
 static int is_teamspeak_protocol(const char *p, ssize_t len, struct sslhcfg_protocols_item*);
 static int is_msrdp_protocol(const char *p, ssize_t len, struct sslhcfg_protocols_item*);
-static int is_true(const char *p, ssize_t len, struct sslhcfg_protocols_item* proto) { return 1; }
+static int is_true(const char *p, ssize_t len, struct sslhcfg_protocols_item* proto) { (void)p; (void)len; (void)proto; return 1; }
 
 /* Table of protocols that have a built-in probe
  */
@@ -75,7 +75,7 @@ int get_num_builtins(void) {
  */
 struct sslhcfg_protocols_item* timeout_protocol(void) 
 {
-    int i;
+    size_t i;
     for (i = 0; i < cfg.protocols_len; i++) {
         if (!strcmp(cfg.protocols[i].name, cfg.on_timeout)) return &cfg.protocols[i];
     }
@@ -124,6 +124,7 @@ void hexdump(msg_info msg_info, const char *mem, unsigned int len)
 /* Is the buffer the beginning of an SSH connection? */
 static int is_ssh_protocol(const char *p, ssize_t len, struct sslhcfg_protocols_item* proto)
 {
+    (void)proto;
     if (len < 4)
         return PROBE_AGAIN;
 
@@ -176,7 +177,7 @@ static int is_openvpn_protocol (const char*p,ssize_t len, struct sslhcfg_protoco
          * whereas the packet id is increased with every transmitted datagram.
          */
 
-        if (len <= OVPN_HARD_RESET_PACKET_ID_OFFSET(OVPN_HMAC_128) + sizeof(uint32_t))
+        if (len <= (ssize_t)(OVPN_HARD_RESET_PACKET_ID_OFFSET(OVPN_HMAC_128) + sizeof(uint32_t)))
             return PROBE_NEXT;
 
         uint32_t i;
@@ -186,7 +187,7 @@ static int is_openvpn_protocol (const char*p,ssize_t len, struct sslhcfg_protoco
         if (i <= 5u)
             return PROBE_MATCH;
 
-        if (len <= OVPN_HARD_RESET_PACKET_ID_OFFSET(OVPN_HMAC_160) + sizeof(uint32_t))
+        if (len <= (ssize_t)(OVPN_HARD_RESET_PACKET_ID_OFFSET(OVPN_HMAC_160) + sizeof(uint32_t)))
             return PROBE_NEXT;
 
         memcpy(&i, (p + OVPN_HARD_RESET_PACKET_ID_OFFSET(OVPN_HMAC_160)), sizeof(i));
@@ -200,6 +201,7 @@ static int is_openvpn_protocol (const char*p,ssize_t len, struct sslhcfg_protoco
 
 static int is_wireguard_protocol(const char *p, ssize_t len, struct sslhcfg_protocols_item* proto)
 {
+    (void)proto;
     if (proto->is_udp == 0)
         return PROBE_NEXT;
 
@@ -222,6 +224,7 @@ static int is_wireguard_protocol(const char *p, ssize_t len, struct sslhcfg_prot
  * */
 static int is_tinc_protocol( const char *p, ssize_t len, struct sslhcfg_protocols_item* proto)
 {
+    (void)proto;
     if (len < 2)
         return PROBE_AGAIN;
 
@@ -234,6 +237,7 @@ static int is_tinc_protocol( const char *p, ssize_t len, struct sslhcfg_protocol
  * */
 static int is_xmpp_protocol( const char *p, ssize_t len, struct sslhcfg_protocols_item* proto)
 {
+    (void)proto;
     if (memmem(p, len, "jabber", 6))
         return PROBE_MATCH;
 
@@ -248,7 +252,7 @@ static int is_xmpp_protocol( const char *p, ssize_t len, struct sslhcfg_protocol
 
 static int probe_http_method(const char *p, int len, const char *opt)
 {
-    if (len < strlen(opt))
+    if (len < (int)strlen(opt))
         return PROBE_AGAIN;
 
     return !strncmp(p, opt, strlen(opt));
@@ -257,6 +261,7 @@ static int probe_http_method(const char *p, int len, const char *opt)
 /* Is the buffer the beginning of an HTTP connection?  */
 static int is_http_protocol(const char *p, ssize_t len, struct sslhcfg_protocols_item* proto)
 {
+    (void)proto;
     int res;
     /* If it's got HTTP in the request (HTTP/1.1) then it's HTTP */
     if (memmem(p, len, "HTTP", 4))
@@ -303,6 +308,7 @@ static int probe_adb_cnxn_message(const char *p)
 
 static int is_adb_protocol(const char *p, ssize_t len, struct sslhcfg_protocols_item* proto)
 {
+    (void)proto;
     /* amessage.data_length is not being checked, under the assumption that
      * a packet >= 30 bytes will have "something" in the payload field.
      *
@@ -331,7 +337,7 @@ static int is_adb_protocol(const char *p, ssize_t len, struct sslhcfg_protocols_
         0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff
     };
 
-    if (len < min_data_packet_size + sizeof(empty_message))
+    if (len < (int)(min_data_packet_size + sizeof(empty_message)))
         return PROBE_AGAIN;
 
     if (memcmp(&p[0], empty_message, sizeof(empty_message)) != 0)
@@ -342,6 +348,7 @@ static int is_adb_protocol(const char *p, ssize_t len, struct sslhcfg_protocols_
 
 static int is_socks5_protocol(const char *p_in, ssize_t len, struct sslhcfg_protocols_item* proto)
 {
+    (void)proto;
     unsigned char* p = (unsigned char*)p_in;
     int i;
 
@@ -397,6 +404,7 @@ static void config_syslog_regex(void)
 
 static int is_syslog_protocol(const char *p, ssize_t len, struct sslhcfg_protocols_item* proto)
 {
+    (void)proto;
     char buf[len+1];
 
     if (!configured_syslog_regex) config_syslog_regex();
@@ -409,6 +417,7 @@ static int is_syslog_protocol(const char *p, ssize_t len, struct sslhcfg_protoco
 
 static int is_teamspeak_protocol(const char *p, ssize_t len, struct sslhcfg_protocols_item* proto)
 {
+    (void)proto;
     if (len < 8)
         return PROBE_NEXT;
 
@@ -420,6 +429,7 @@ static int is_teamspeak_protocol(const char *p, ssize_t len, struct sslhcfg_prot
 
 static int is_msrdp_protocol(const char *p, ssize_t len, struct sslhcfg_protocols_item* proto)
 {
+    (void)proto;
     char version;
     uint16_t packet_len;
     if (len < 7)
@@ -439,6 +449,9 @@ pcre2_match_data* probe_regex_matches;
 
 static int regex_probe(const char *p, ssize_t len, struct sslhcfg_protocols_item* proto)
 {
+    (void)p;
+    (void)len;
+    (void)proto;
 #ifdef ENABLE_REGEX
     pcre2_code**probe = (pcre2_code**)proto->data;
 
@@ -530,6 +543,9 @@ int probe_buffer(char* buf, int len,
  * ClientHello no longer fits on one TCP segment. */
 static int is_timeout(const char* p, ssize_t len, struct sslhcfg_protocols_item* proto)
 {
+    (void)p;
+    (void)len;
+    (void)proto;
     return PROBE_NEXT;
 }
 
@@ -537,7 +553,7 @@ static int is_timeout(const char* p, ssize_t len, struct sslhcfg_protocols_item*
  * parameter is the description in builtins[], or "regex" 
  * */
 T_PROBE* get_probe(const char* description) {
-    int i;
+    size_t i;
 
     for (i = 0; i < ARRAY_SIZE(builtins); i++) {
         if (!strcmp(builtins[i].name, description)) {

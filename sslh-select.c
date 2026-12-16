@@ -114,6 +114,9 @@ void watchers_del_write(watchers* w, int fd)
 
 void watcher_sigchld(struct loop_info* fd_info, struct connection* cnx, pid_t pid)
 {
+    (void)fd_info;
+    (void)cnx;
+    (void)pid;
     /* Nothing to do, watcher is processed in the event loop when select() is
      * interrupted by the signal */
 }
@@ -167,6 +170,7 @@ static void sigchld_process(struct loop_info* loop)
 volatile sig_atomic_t received_sigalrm;
 void sig_sigalrm(int sig)
 {
+    (void)sig;
     received_sigalrm = 1;
 }
 

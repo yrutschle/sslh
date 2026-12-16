@@ -117,6 +117,7 @@ static int add_resolv(int ruleset_fd)
 
 static int add_libwrap(int ruleset_fd)
 {
+    (void)ruleset_fd; /* only used under HAVE_LIBWRAP */
     /* Files for libwrap */
 #ifdef HAVE_LIBWRAP
     add_path_ro(ruleset_fd, LL_FILE, "/etc/hosts.allow");

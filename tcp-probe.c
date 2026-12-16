@@ -69,7 +69,7 @@ static void tcp_protocol_list_init(void)
 {
     tcp_protocols = calloc(cfg.protocols_len, sizeof(tcp_protocols));
     CHECK_ALLOC(tcp_protocols, "tcp_protocols");
-    for (int i = 0; i < cfg.protocols_len; i++) {
+    for (size_t i = 0; i < cfg.protocols_len; i++) {
         struct sslhcfg_protocols_item* p = &cfg.protocols[i];
         if (!p->is_udp) {
             tcp_protocols[tcp_protocols_len] = p;
@@ -85,7 +85,7 @@ static void tcp_sanity_check(void)
 {
     int tcp_present = 0;
 
-    for (int i = 0; i < cfg.listen_len; i++) {
+    for (size_t i = 0; i < cfg.listen_len; i++) {
         struct sslhcfg_listen_item* p = &cfg.listen[i];
         if (!p->is_udp) {
             tcp_present = 1;
