@@ -31,7 +31,7 @@ endif
 
 CC ?= gcc
 AR ?= ar
-CFLAGS +=-Wall -O2 -DLIBPCRE -g $(CFLAGS_COV) $(CFLAGS_SAN)
+CFLAGS +=-std=gnu23 -Wall -O2 -DLIBPCRE -g $(CFLAGS_COV) $(CFLAGS_SAN)
 
 
 LIBS=-lm -lpcre2-8 @LIBS@

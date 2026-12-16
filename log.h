@@ -5,9 +5,9 @@
 
 void setup_syslog(const char* bin_name);
 
-void setup_logfile();
+void setup_logfile(void);
 
-void close_logfile();
+void close_logfile(void);
 
 void log_connection(struct connection_desc* desc, const struct connection *cnx);
 
