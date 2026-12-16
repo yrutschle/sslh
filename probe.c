@@ -523,6 +523,16 @@ int probe_buffer(char* buf, int len,
     return PROBE_MATCH;
 }
 
+/* "timeout" is not a real protocol and should never match; instead, it should
+ * only be selected when the timeout actually expires. When it is called by
+ * probing, it simply requests to move on to the next probe.
+ * This is especially important now that TLS starts implementing PQC where
+ * ClientHello no longer fits on one TCP segment. */
+static int is_timeout(const char* p, ssize_t len, struct sslhcfg_protocols_item* proto)
+{
+    return PROBE_NEXT;
+}
+
 /* Returns the probe for specified protocol:
  * parameter is the description in builtins[], or "regex" 
  * */
@@ -544,7 +554,7 @@ T_PROBE* get_probe(const char* description) {
     /* Special case of "timeout" is allowed as a probe name in the
      * configuration file even though it's not really a probe */
     if (!strcmp(description, "timeout"))
-        return is_true;
+        return is_timeout;
 
     return NULL;
 }
