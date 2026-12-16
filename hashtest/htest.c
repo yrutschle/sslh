@@ -69,8 +69,6 @@ int main(int argc, char* argv[])
     int line = 0;
     FILE* f;
 
-    hash_item_print(h, item_print);
-
     if (argc != 3) {
         fprintf(stderr, "Usage: htest <script file> <dump file>\n");
         exit(1);
