@@ -7,7 +7,7 @@ simple denial-of-service attacks by creating a lot of
 concurrent connections. Protecting against such attacks is
 complicated from the server side. This attack will cause
 `sslh` to create a large number of file handles, which can
-cause exgagerated resource consumption.
+cause exaggerated resource consumption.
 
 In particular, when `sslh` runs into its file descriptor
 limit (as defined with `ulimit -n`), bad things happen: It
@@ -60,5 +60,5 @@ entries.
 As of sslh 2.2.5, this is an experimental feature and not
 all use cases have been tested. If 2.2.5 does not exist yet,
 you must be on the Git's head, so it is even more
-experimtental! Do not hesitate to send feedback if you
+experimental! Do not hesitate to send feedback if you
 notice inconsistent behaviour.

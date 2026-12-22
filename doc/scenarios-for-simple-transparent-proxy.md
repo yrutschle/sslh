@@ -26,7 +26,7 @@ ip route add local 0.0.0.0/0 dev lo table sslh
 ```
 On the sshd host, we need no additional rules, as all traffic is coming back to our sslh host, because this is in this setting the default gateway.  The only thing, we need to do: Assign a unique IP address only for sshd and all other services, you wish to hide behind sslh and host on this device.
 
-There are two ways, how you can add multiple ip addresses to one device. The new _**ip addr add**_ supports multiple add statements to one and the same interface name. So you can just duplicate the interface stancas in the _**/etc/network/interfaces**_ configuration. The problem with this method is, that some older management tools, like ifconfig are unable to show the additional addresses. So when you are used to some older tools, you may configure sub-interfaces like eth0:1.
+There are two ways, how you can add multiple ip addresses to one device. The new _**ip addr add**_ supports multiple add statements to one and the same interface name. So you can just duplicate the interface stanzas in the _**/etc/network/interfaces**_ configuration. The problem with this method is, that some older management tools, like ifconfig are unable to show the additional addresses. So when you are used to some older tools, you may configure sub-interfaces like eth0:1.
 However my recommendation is, migrate to new tools, get used to it, as old tools don't show you the whole configuration!
 
 ## Example 3 ##
@@ -48,4 +48,4 @@ Now you can think about many modifications, but the tools will be the same, for 
 
 ## Important Finding On Routing ##
 When I went ahead and wrote in my first drawings the warning, that the kernel in scenario 2 and 3 needs to have forwarding in place, I finally tested, that this is not true. **Both scenarios are working without kernel forwarding being activated!**
-The background:  The deflecting routing table cames into the game, before the kernel has to made the decision, that packets with non local ip addresses in source and destination must be forwarded. After the routing rule delivers the packet to sslh and sslh rewrites the source ip, the packet is treated as local, and can pass the system.
+The background:  The deflecting routing table comes into the game, before the kernel has to made the decision, that packets with non local ip addresses in source and destination must be forwarded. After the routing rule delivers the packet to sslh and sslh rewrites the source ip, the packet is treated as local, and can pass the system.
