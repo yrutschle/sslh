@@ -72,6 +72,7 @@ void check_res_dump(CR_ACTION act, int res, struct addrinfo *addr, char* syscall
 int get_fd_sockets(struct listen_endpoint *sockfd[])
 {
     int sd = 0;
+    (void)sockfd; /* only used under SYSTEMD */
 
 #ifdef SYSTEMD
     /* Sockets passed by systemd socket activation do not correspond to a
@@ -104,7 +105,8 @@ int get_fd_sockets(struct listen_endpoint *sockfd[])
 /* Set TCP_FASTOPEN on listening socket if all client protocols support it */
 int make_listen_tfo(int s)
 {
-    int i, qlen = 5;
+    size_t i;
+    int qlen = 5;
 
     /* Don't do it if not supported */
     if (!TCP_FASTOPEN)
@@ -252,7 +254,7 @@ static int start_listen_unix(struct listen_endpoint *sockfd[], int num_addr, str
    */
 int start_listen_sockets(struct listen_endpoint *sockfd[])
 {
-    int i;
+    size_t i;
     int num_addr = 0, sd_socks = 0;
 
     sd_socks = get_fd_sockets(sockfd);
@@ -496,6 +498,7 @@ static int connect_inet(struct connection *cnx, int fd_from, connect_blocking bl
 /* Connects to AF_UNIX domain sockets */
 static int connect_unix(struct connection *cnx, int fd_from, connect_blocking blocking)
 {
+    (void)fd_from;
     struct sockaddr_storage ss;
     struct sockaddr_un* sun = (struct sockaddr_un*)&ss;
 
@@ -664,7 +667,7 @@ int inc_proto_connections(struct sslhcfg_protocols_item* proto)
                       proto->name,
                       proto->num_connections,
                       proto->max_connections);
-        if (proto->num_connections > proto->max_connections) {
+        if (proto->num_connections > (unsigned int)proto->max_connections) {
             print_message(msg_connections_error, "%s: too many connections, dropping\n", proto->name);
             return 1;
         }
@@ -877,6 +880,7 @@ int get_connection_desc(struct connection_desc* desc, const struct connection *c
 
 void set_proctitle_shovel(struct connection_desc* desc, const struct connection *cnx)
 {
+    (void)cnx;
 #ifdef HAVE_LIBBSD
     struct connection_desc d;
 
@@ -902,6 +906,8 @@ void set_proctitle_shovel(struct connection_desc* desc, const struct connection 
  */
 int check_access_rights(int in_socket, const char* service)
 {
+    (void)in_socket;
+    (void)service;
 #ifdef HAVE_LIBWRAP
     union {
         struct sockaddr saddr;
@@ -944,6 +950,7 @@ volatile sig_atomic_t received_sigchld;
 
 void sig_sigchld(int sig)
 {
+    (void)sig;
     received_sigchld = 1;
 }
 
@@ -976,6 +983,7 @@ void setup_signals(void)
 
 /* Ask OS to keep capabilities over a setuid(nonzero) */
 void set_keepcaps(int val) {
+    (void)val; /* only used under LIBCAP */
 #if HAVE_LIBCAP
     int res;
     res = prctl(PR_SET_KEEPCAPS, val, 0, 0, 0);
@@ -993,7 +1001,7 @@ static int use_transparent(void)
     if (cfg.transparent)
         return 1;
 
-    for (int i = 0; i < cfg.protocols_len; i++)
+    for (size_t i = 0; i < cfg.protocols_len; i++)
         if (cfg.protocols[i].transparent)
             return 1;
 
@@ -1005,6 +1013,7 @@ static int use_transparent(void)
  * IN: cap_net_admin: set to 1 to set CAP_NET_RAW
  * */
 void set_capabilities(int cap_net_admin) {
+    (void)cap_net_admin; /* only used under LIBCAP */
 #if HAVE_LIBCAP
     int res;
     cap_t caps;
