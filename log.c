@@ -165,7 +165,7 @@ void setup_syslog(const char* bin_name) {
     /* Don't free name2, as openlog(3) uses it (at least in glibc) */
 }
 
-void setup_logfile()
+void setup_logfile(void)
 {
     if (cfg.logfile == NULL)
     {
@@ -180,7 +180,7 @@ void setup_logfile()
     }
 }
 
-void close_logfile()
+void close_logfile(void)
 {
     if (logfile_fp != NULL)
     {
