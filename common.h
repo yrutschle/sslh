@@ -125,6 +125,11 @@ struct connection {
      * */
     struct queue q[2];
 
+    /* Address q[1] connects to: getpeername() does not know it as long as a
+     * non-blocking connect() is in progress */
+    struct sockaddr_storage target_addr;
+    socklen_t target_addrlen;
+
     /* SOCK_DGRAM */
     struct sockaddr_storage client_addr; /* Contains the remote client address */
     socklen_t addrlen;
