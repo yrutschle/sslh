@@ -487,6 +487,8 @@ static int connect_inet(struct connection *cnx, int fd_from, connect_blocking bl
                     return res;
                 }
             }
+            memcpy(&cnx->target_addr, a->ai_addr, a->ai_addrlen);
+            cnx->target_addrlen = a->ai_addrlen;
             return fd;
         }
     }
@@ -516,6 +518,8 @@ static int connect_unix(struct connection *cnx, int fd_from, connect_blocking bl
     if (blocking == NON_BLOCKING) {
         set_nonblock(fd);
     }
+    memcpy(&cnx->target_addr, sun, sizeof(*sun));
+    cnx->target_addrlen = sizeof(*sun);
     return fd;
 }
 
@@ -861,9 +865,8 @@ int get_connection_desc(struct connection_desc* desc, const struct connection *c
     if (res == -1) return 0;
     sprintaddr(desc->service, sizeof(desc->service), &addr);
 
-    addr.ai_addrlen = sizeof(ss);
-    res = getpeername(cnx->q[1].fd, addr.ai_addr, &addr.ai_addrlen);
-    if (res == -1) return 0;
+    ss = cnx->target_addr;
+    addr.ai_addrlen = cnx->target_addrlen;
     sprintaddr(desc->target, sizeof(desc->target), &addr);
 
     addr.ai_addrlen = sizeof(ss);
